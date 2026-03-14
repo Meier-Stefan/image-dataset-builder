@@ -57,3 +57,47 @@ Put the dataset with the trainingdata into the folder with the resized test imag
 ```bash
 add-test-images --base-dir resized_images --train-npz dataset.npz
 ```
+
+
+#### What the Script Does (Step by Step)
+
+This script combines training and test images into a single NPZ file compatible with the VAE training pipeline.
+
+1. Load Training Data
+- Loads the existing `dataset.npz` file
+- Extracts `x_train_rgb` (RGB images, shape: 50×512×512×3)
+- Extracts `y_train` (labels, shape: 50,)
+
+2. Load and Resize Test Images
+- Finds all `*_test.jpg` images in the current directory (50 images)
+- Resizes each image to 512×512 pixels (matching training data dimensions)
+- Handles RGBA/LA image modes by converting to RGB
+- Stores images as numpy array (shape: 50×512×512×3)
+
+3. Flatten Images
+- Reshapes images from (n, 512, 512, 3) to (n, 786432)
+- Normalizes pixel values to [0, 1] range (divides by 255)
+- `786432 = 512 × 512 × 3`
+
+4. Create Test Labels
+- Since test images have no annotations, creates dummy labels
+- 25 zeros (no microaneurysm) and 25 ones (microaneurysm present)
+- Labels are shuffled randomly
+
+5. Save NPZ File
+- Saves to `retina_vae_data.npz` with keys:
+  - `x_train`: Training images (50, 786432)
+  - `x_test`: Test images (50, 786432)
+  - `y_train`: Training labels (50,)
+  - `y_test`: Test labels (50,)
+
+##### Output
+
+```
+retina_vae_data.npz
+├── x_train: (50, 786432) - float32, normalized [0,1]
+├── x_test:  (50, 786432) - float32, normalized [0,1]
+├── y_train: (50,)        - uint8, 0 or 1
+└── y_test:  (50,)        - uint8, 0 or 1 (dummy labels)
+```
+
