@@ -1,0 +1,25 @@
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "image-dataset-builder"
+version = "0.1.0"
+description = "This is to create a numpy array dataset out of the Retina Online Challenge dataset"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.2.6",
+    "pillow>=12.1.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[project.scripts]
+resize-images = "src.scripts.resize_images:cli"
+create-dataset = "src.scripts.create_dataset:cli"
+add-test-images = "src.scripts.add_test_images:cli"
