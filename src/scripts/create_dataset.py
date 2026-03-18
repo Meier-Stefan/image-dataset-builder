@@ -34,6 +34,13 @@ def cli(argv: list[str] | None = None) -> int:
             default="retina_training_data.npz",
             help="Output npz filename (default: retina_training_data.npz in images-dir).",
         )
+        parser.add_argument(
+            "--image-size",
+            "-s",
+            type=int,
+            default=512,
+            help="Image size (default: 512, creates square images).",
+        )
 
         args = parser.parse_args()
 
@@ -51,7 +58,8 @@ def cli(argv: list[str] | None = None) -> int:
         labels = create_binary_labels(image_names, annotations)
 
         print("Loading images...")
-        rgb_array, r_array, g_array, b_array = load_images_as_arrays(image_paths)
+        image_size = (args.image_size, args.image_size)
+        rgb_array, r_array, g_array, b_array = load_images_as_arrays(image_paths, image_size)
 
         output_file = images_dir / args.output
         np.savez_compressed(
